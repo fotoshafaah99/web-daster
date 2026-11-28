@@ -28,7 +28,7 @@
         <div class="bg-gradient-to-r from-rose-400 to-pink-500 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden">
             <h2 class="font-serif text-xl font-bold mb-1">Koleksi Daster Premium</h2>
             <p class="text-xs text-rose-100 mb-3">Bahan adem, nyaman, dan tetap tampil elok elegan di rumah.</p>
-            <a href="https://wa.me/628561663426" target="_blank" class="inline-block bg-white text-rose-600 text-xs font-bold px-4 py-2 rounded-xl shadow hover:bg-rose-50">
+            <a id="cs-wa-btn" href="https://wa.me/628561663426" target="_blank" class="inline-block bg-white text-rose-600 text-xs font-bold px-4 py-2 rounded-xl shadow hover:bg-rose-50">
                 <i class="fa-brands fa-whatsapp mr-1 text-green-500"></i> Hubungi CS
             </a>
         </div>
@@ -49,14 +49,14 @@
             ⚠️ Harga belum termasuk ongkir | Ongkir bisa COD
         </div>
 
-        <!-- Info Pembayaran -->
-        <div class="bg-white p-3.5 rounded-2xl border border-rose-100 shadow-xs text-xs space-y-2">
+        <!-- Info Pembayaran (Bisa di-hide dari Admin) -->
+        <div id="payment-info-box" class="bg-white p-3.5 rounded-2xl border border-rose-100 shadow-xs text-xs space-y-2">
             <p class="font-bold text-rose-900 flex items-center gap-1">
                 <i class="fa-solid fa-wallet text-rose-500"></i> Informasi Pembayaran Resmi:
             </p>
             
             <!-- BRI -->
-            <div class="flex items-center justify-between bg-gray-50 p-2 rounded-xl border border-gray-100">
+            <div id="bri-row" class="flex items-center justify-between bg-gray-50 p-2 rounded-xl border border-gray-100">
                 <div>
                     <p class="font-semibold text-gray-800">🏦 Bank BRI: <span class="font-bold text-rose-700">483601024890501</span></p>
                     <p class="text-[10px] text-gray-500">a.n. NURSHIVA SHAFAAH</p>
@@ -67,7 +67,7 @@
             </div>
 
             <!-- DANA -->
-            <div class="flex items-center justify-between bg-gray-50 p-2 rounded-xl border border-gray-100">
+            <div id="dana-row" class="flex items-center justify-between bg-gray-50 p-2 rounded-xl border border-gray-100">
                 <div>
                     <p class="font-semibold text-gray-800">📱 DANA: <span class="font-bold text-rose-700">08561663426</span></p>
                     <p class="text-[10px] text-gray-500">a.n. NURSHIVA SHAFAAH</p>
@@ -164,10 +164,11 @@
             <!-- Dashboard & Product Manager View -->
             <div id="admin-dashboard-view" class="hidden">
                 <!-- Nav Tab Admin -->
-                <div class="flex border-b border-gray-200 mb-4 text-xs font-bold">
-                    <button id="tab-btn-dash" onclick="switchAdminTab('dash')" class="py-2 px-3 text-rose-600 border-b-2 border-rose-600">Dashboard & Biaya</button>
-                    <button id="tab-btn-prod" onclick="switchAdminTab('prod')" class="py-2 px-3 text-gray-400 border-b-2 border-transparent">Kelola Produk</button>
-                    <button id="tab-btn-cat" onclick="switchAdminTab('cat')" class="py-2 px-3 text-gray-400 border-b-2 border-transparent">Kategori</button>
+                <div class="flex border-b border-gray-200 mb-4 text-[11px] font-bold overflow-x-auto">
+                    <button id="tab-btn-dash" onclick="switchAdminTab('dash')" class="py-2 px-2.5 text-rose-600 border-b-2 border-rose-600 whitespace-nowrap">Dashboard</button>
+                    <button id="tab-btn-prod" onclick="switchAdminTab('prod')" class="py-2 px-2.5 text-gray-400 border-b-2 border-transparent whitespace-nowrap">Produk</button>
+                    <button id="tab-btn-cat" onclick="switchAdminTab('cat')" class="py-2 px-2.5 text-gray-400 border-b-2 border-transparent whitespace-nowrap">Kategori</button>
+                    <button id="tab-btn-set" onclick="switchAdminTab('set')" class="py-2 px-2.5 text-gray-400 border-b-2 border-transparent whitespace-nowrap">Pengaturan</button>
                 </div>
 
                 <!-- TAB 1: Dashboard Penjualan & Biaya Operasional -->
@@ -300,6 +301,31 @@
                     <h4 class="font-bold text-xs text-gray-700 mb-2 border-t pt-3">Daftar Kategori Saat Ini</h4>
                     <div id="admin-cat-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
                 </div>
+
+                <!-- TAB 4: Pengaturan Tampilan (Hide/Show Rek BRI, DANA, Hub CS) -->
+                <div id="admin-tab-set" class="hidden">
+                    <h4 class="font-bold text-sm text-gray-800 mb-1">Pengaturan Tampilan Toko</h4>
+                    <p class="text-[11px] text-gray-500 mb-3">Centang untuk menampilkan, hilangkan centang untuk menyembunyikan dari halaman utama.</p>
+
+                    <div class="space-y-2.5 bg-gray-50 p-3.5 rounded-xl border text-xs mb-4">
+                        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
+                            <span class="font-semibold text-gray-800">🏦 Tampilkan No. Rekening BRI</span>
+                            <input type="checkbox" id="toggle-bri" checked class="w-4 h-4 accent-rose-600">
+                        </label>
+                        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
+                            <span class="font-semibold text-gray-800">📱 Tampilkan No. DANA</span>
+                            <input type="checkbox" id="toggle-dana" checked class="w-4 h-4 accent-rose-600">
+                        </label>
+                        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
+                            <span class="font-semibold text-gray-800">💬 Tampilkan Tombol Hubungi CS</span>
+                            <input type="checkbox" id="toggle-cs" checked class="w-4 h-4 accent-rose-600">
+                        </label>
+                    </div>
+
+                    <button type="button" onclick="saveVisibilitySettings()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs shadow transition">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -324,6 +350,7 @@
         const productsRef = database.ref('products');
         const expensesRef = database.ref('expenses');
         const categoriesRef = database.ref('categories');
+        const visibilityRef = database.ref('settings/visibility');
 
         const ADMIN_PIN = "AHS99!";
         const DEFAULT_SHOPEE_URL = "https://id.shp.ee/Ngr44Lt7?share_channel_code=1";
@@ -335,6 +362,37 @@
         let currentFilter = 'all';
         let activeCheckoutProductId = null;
         let activeCheckoutQty = 0;
+
+        visibilityRef.on('value', (snapshot) => {
+            const vis = snapshot.val() || {};
+            const showBri = vis.showBri !== false;
+            const showDana = vis.showDana !== false;
+            const showCs = vis.showCs !== false;
+
+            document.getElementById('toggle-bri').checked = showBri;
+            document.getElementById('toggle-dana').checked = showDana;
+            document.getElementById('toggle-cs').checked = showCs;
+
+            document.getElementById('bri-row').classList.toggle('hidden', !showBri);
+            document.getElementById('dana-row').classList.toggle('hidden', !showDana);
+            document.getElementById('payment-info-box').classList.toggle('hidden', !showBri && !showDana);
+            document.getElementById('cs-wa-btn').classList.toggle('hidden', !showCs);
+        });
+
+        function saveVisibilitySettings() {
+            const payload = {
+                showBri: document.getElementById('toggle-bri').checked,
+                showDana: document.getElementById('toggle-dana').checked,
+                showCs: document.getElementById('toggle-cs').checked
+            };
+            visibilityRef.set(payload, (err) => {
+                if (!err) {
+                    alert('Pengaturan tampilan berhasil disimpan!');
+                } else {
+                    alert('Gagal menyimpan pengaturan.');
+                }
+            });
+        }
 
         function copyToClipboard(text, btnElement) {
             navigator.clipboard.writeText(text).then(() => {
@@ -745,13 +803,13 @@
         }
 
         function switchAdminTab(tab) {
-            const tabs = ['dash', 'prod', 'cat'];
+            const tabs = ['dash', 'prod', 'cat', 'set'];
             tabs.forEach(t => {
                 document.getElementById(`admin-tab-${t}`).classList.add('hidden');
-                document.getElementById(`tab-btn-${t}`).className = 'py-2 px-3 text-gray-400 border-b-2 border-transparent';
+                document.getElementById(`tab-btn-${t}`).className = 'py-2 px-2.5 text-gray-400 border-b-2 border-transparent whitespace-nowrap';
             });
             document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-btn-${tab}`).className = 'py-2 px-3 text-rose-600 border-b-2 border-rose-600';
+            document.getElementById(`tab-btn-${tab}`).className = 'py-2 px-2.5 text-rose-600 border-b-2 border-rose-600 whitespace-nowrap';
         }
 
         function saveProduct(e) {
