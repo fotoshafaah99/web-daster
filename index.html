@@ -302,10 +302,10 @@
                     <div id="admin-cat-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
                 </div>
 
-                <!-- TAB 4: Pengaturan Tampilan (Hide/Show Rek BRI, DANA, Hub CS) -->
+                <!-- TAB 4: Pengaturan Tampilan (Hide/Show Rek BRI, DANA, Hub CS, Harga) -->
                 <div id="admin-tab-set" class="hidden">
                     <h4 class="font-bold text-sm text-gray-800 mb-1">Pengaturan Tampilan Toko</h4>
-                    <p class="text-[11px] text-gray-500 mb-3">Centang untuk menampilkan, hilangkan centang untuk menyembunyikan dari halaman utama.</p>
+                    <p class="text-[11px] text-gray-500 mb-3">Atur visibilitas info pembayaran, tombol CS, dan tampilan harga di katalog.</p>
 
                     <div class="space-y-2.5 bg-gray-50 p-3.5 rounded-xl border text-xs mb-4">
                         <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
@@ -319,6 +319,10 @@
                         <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
                             <span class="font-semibold text-gray-800">💬 Tampilkan Tombol Hubungi CS</span>
                             <input type="checkbox" id="toggle-cs" checked class="w-4 h-4 accent-rose-600">
+                        </label>
+                        <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
+                            <span class="font-semibold text-gray-800">🏷️ Sembunyikan Harga (Tampil "best price check tiktok shop / Shopee shop")</span>
+                            <input type="checkbox" id="toggle-hide-price" class="w-4 h-4 accent-rose-600">
                         </label>
                     </div>
 
@@ -355,11 +359,13 @@
         const ADMIN_PIN = "AHS99!";
         const DEFAULT_SHOPEE_URL = "https://id.shp.ee/Ngr44Lt7?share_channel_code=1";
         const DEFAULT_TIKTOK_URL = "https://vt.tokopedia.com/t/ZS9PtqjrVAjKh-je1wK/";
+        const HIDDEN_PRICE_TEXT = "best price check tiktok shop / Shopee shop";
 
         let allProductsData = {};
         let allExpensesData = {};
         let allCategoriesData = {};
         let currentFilter = 'all';
+        let hidePriceEnabled = false;
         let activeCheckoutProductId = null;
         let activeCheckoutQty = 0;
 
@@ -368,22 +374,27 @@
             const showBri = vis.showBri !== false;
             const showDana = vis.showDana !== false;
             const showCs = vis.showCs !== false;
+            hidePriceEnabled = vis.hidePrice === true;
 
             document.getElementById('toggle-bri').checked = showBri;
             document.getElementById('toggle-dana').checked = showDana;
             document.getElementById('toggle-cs').checked = showCs;
+            document.getElementById('toggle-hide-price').checked = hidePriceEnabled;
 
             document.getElementById('bri-row').classList.toggle('hidden', !showBri);
             document.getElementById('dana-row').classList.toggle('hidden', !showDana);
             document.getElementById('payment-info-box').classList.toggle('hidden', !showBri && !showDana);
             document.getElementById('cs-wa-btn').classList.toggle('hidden', !showCs);
+
+            renderCatalog();
         });
 
         function saveVisibilitySettings() {
             const payload = {
                 showBri: document.getElementById('toggle-bri').checked,
                 showDana: document.getElementById('toggle-dana').checked,
-                showCs: document.getElementById('toggle-cs').checked
+                showCs: document.getElementById('toggle-cs').checked,
+                hidePrice: document.getElementById('toggle-hide-price').checked
             };
             visibilityRef.set(payload, (err) => {
                 if (!err) {
@@ -545,7 +556,9 @@
                 const p2 = Number(item.price2 || 0);
                 const l2 = item.label2 || 'Jumbo';
 
-                if (p2 > 0) {
+                if (hidePriceEnabled && !isSoldOut) {
+                    priceDisplayHTML = HIDDEN_PRICE_TEXT;
+                } else if (p2 > 0) {
                     priceDisplayHTML = `Rp ${p1.toLocaleString('id-ID')} - Rp ${p2.toLocaleString('id-ID')}`;
                     variantSelectorHTML = `
                         <div class="mt-2">
@@ -576,7 +589,7 @@
                             </div>
                             ${thumbnailsHTML}
                             <h4 class="font-bold text-xs ${isSoldOut ? 'text-gray-500 line-through' : 'text-gray-800'} line-clamp-1 mt-2">${item.name}</h4>
-                            <p class="text-[11px] font-semibold ${isSoldOut ? 'text-gray-400' : 'text-rose-600'} mt-0.5">${priceDisplayHTML}</p>
+                            <p class="${hidePriceEnabled && !isSoldOut ? 'text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 mt-1 leading-snug' : `text-[11px] font-semibold ${isSoldOut ? 'text-gray-400' : 'text-rose-600'} mt-0.5`}">${priceDisplayHTML}</p>
                             ${variantSelectorHTML}
                             <p class="text-[10px] text-gray-400 line-clamp-2 mt-1 whitespace-pre-line">${item.desc || ''}</p>
                         </div>
@@ -631,8 +644,9 @@
             const shopeeUrl = item.shopeeUrl || DEFAULT_SHOPEE_URL;
             const tiktokUrl = item.tiktokUrl || DEFAULT_TIKTOK_URL;
 
-            document.getElementById('checkout-product-info').innerText =
-                `${item.name} (${chosenLabel}) - Rp ${chosenPrice.toLocaleString('id-ID')}`;
+            document.getElementById('checkout-product-info').innerText = hidePriceEnabled
+                ? `${item.name} - ${HIDDEN_PRICE_TEXT}`
+                : `${item.name} (${chosenLabel}) - Rp ${chosenPrice.toLocaleString('id-ID')}`;
             document.getElementById('btn-go-shopee').href = shopeeUrl;
             document.getElementById('btn-go-tiktok').href = tiktokUrl;
 
