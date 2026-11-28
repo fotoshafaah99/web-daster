@@ -321,9 +321,15 @@
                             <input type="checkbox" id="toggle-cs" checked class="w-4 h-4 accent-rose-600">
                         </label>
                         <label class="flex items-center justify-between bg-white p-2.5 rounded-xl border cursor-pointer">
-                            <span class="font-semibold text-gray-800">🏷️ Sembunyikan Harga (Tampil "best price check tiktok shop / Shopee shop")</span>
+                            <span class="font-semibold text-gray-800">🏷️ Sembunyikan Harga Produk</span>
                             <input type="checkbox" id="toggle-hide-price" class="w-4 h-4 accent-rose-600">
                         </label>
+                        <div class="bg-white p-2.5 rounded-xl border space-y-1">
+                            <label for="input-hidden-price-text" class="text-[10px] font-bold text-gray-700 block">
+                                Teks Pengganti Saat Harga Disembunyikan:
+                            </label>
+                            <input type="text" id="input-hidden-price-text" value="best price check tiktok shop / Shopee shop" placeholder="Masukkan teks pengganti harga" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-gray-50 focus:bg-white focus:outline-none focus:border-rose-400">
+                        </div>
                     </div>
 
                     <button type="button" onclick="saveVisibilitySettings()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl text-xs shadow transition">
@@ -359,13 +365,14 @@
         const ADMIN_PIN = "AHS99!";
         const DEFAULT_SHOPEE_URL = "https://id.shp.ee/Ngr44Lt7?share_channel_code=1";
         const DEFAULT_TIKTOK_URL = "https://vt.tokopedia.com/t/ZS9PtqjrVAjKh-je1wK/";
-        const HIDDEN_PRICE_TEXT = "best price klik Beli";
+        const DEFAULT_HIDDEN_PRICE_TEXT = "best price check tiktok shop / Shopee shop";
 
         let allProductsData = {};
         let allExpensesData = {};
         let allCategoriesData = {};
         let currentFilter = 'all';
         let hidePriceEnabled = false;
+        let hiddenPriceText = DEFAULT_HIDDEN_PRICE_TEXT;
         let activeCheckoutProductId = null;
         let activeCheckoutQty = 0;
 
@@ -375,11 +382,13 @@
             const showDana = vis.showDana !== false;
             const showCs = vis.showCs !== false;
             hidePriceEnabled = vis.hidePrice === true;
+            hiddenPriceText = (vis.hiddenPriceText && vis.hiddenPriceText.trim()) || DEFAULT_HIDDEN_PRICE_TEXT;
 
             document.getElementById('toggle-bri').checked = showBri;
             document.getElementById('toggle-dana').checked = showDana;
             document.getElementById('toggle-cs').checked = showCs;
             document.getElementById('toggle-hide-price').checked = hidePriceEnabled;
+            document.getElementById('input-hidden-price-text').value = hiddenPriceText;
 
             document.getElementById('bri-row').classList.toggle('hidden', !showBri);
             document.getElementById('dana-row').classList.toggle('hidden', !showDana);
@@ -390,11 +399,13 @@
         });
 
         function saveVisibilitySettings() {
+            const customHiddenText = document.getElementById('input-hidden-price-text').value.trim() || DEFAULT_HIDDEN_PRICE_TEXT;
             const payload = {
                 showBri: document.getElementById('toggle-bri').checked,
                 showDana: document.getElementById('toggle-dana').checked,
                 showCs: document.getElementById('toggle-cs').checked,
-                hidePrice: document.getElementById('toggle-hide-price').checked
+                hidePrice: document.getElementById('toggle-hide-price').checked,
+                hiddenPriceText: customHiddenText
             };
             visibilityRef.set(payload, (err) => {
                 if (!err) {
@@ -557,7 +568,7 @@
                 const l2 = item.label2 || 'Jumbo';
 
                 if (hidePriceEnabled && !isSoldOut) {
-                    priceDisplayHTML = HIDDEN_PRICE_TEXT;
+                    priceDisplayHTML = hiddenPriceText;
                 } else if (p2 > 0) {
                     priceDisplayHTML = `Rp ${p1.toLocaleString('id-ID')} - Rp ${p2.toLocaleString('id-ID')}`;
                     variantSelectorHTML = `
@@ -645,7 +656,7 @@
             const tiktokUrl = item.tiktokUrl || DEFAULT_TIKTOK_URL;
 
             document.getElementById('checkout-product-info').innerText = hidePriceEnabled
-                ? `${item.name} - ${HIDDEN_PRICE_TEXT}`
+                ? `${item.name} - ${hiddenPriceText}`
                 : `${item.name} (${chosenLabel}) - Rp ${chosenPrice.toLocaleString('id-ID')}`;
             document.getElementById('btn-go-shopee').href = shopeeUrl;
             document.getElementById('btn-go-tiktok').href = tiktokUrl;
